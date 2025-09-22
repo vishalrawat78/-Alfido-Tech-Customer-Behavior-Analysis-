@@ -1,0 +1,213 @@
++*In[1]:*+
+[source, ipython3]
+----
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+----
+
+
++*In[3]:*+
+[source, ipython3]
+----
+df = pd.read_csv('customer_data.csv')
+
+# Display first few rows
+print(df.head())
+
+----
+
+
++*Out[3]:*+
+----
+   customer_id  age  gender product_category  purchase_amount purchase_date  \
+0          101   25    Male      Electronics           250.50    2023-12-01   
+1          102   34  Female         Clothing            89.99    2023-11-15   
+2          103   45  Female        Groceries            45.20    2023-10-10   
+3          104   23    Male         Clothing           120.00    2023-09-21   
+4          105   36  Female      Electronics           300.00    2023-08-30   
+
+     location  
+0    New York  
+1  California  
+2       Texas  
+3    New York  
+4  California  
+----
+
+
++*In[4]:*+
+[source, ipython3]
+----
+# data cleaning
+
+# Check missing values
+print(df.isnull().sum())
+
+# Drop rows with missing values
+df = df.dropna()
+
+# Convert purchase_date to datetime
+df['purchase_date'] = pd.to_datetime(df['purchase_date'])
+
+# Remove duplicate records
+df = df.drop_duplicates()
+
+----
+
+
++*Out[4]:*+
+----
+customer_id         0
+age                 0
+gender              0
+product_category    0
+purchase_amount     0
+purchase_date       0
+location            0
+dtype: int64
+----
+
+
++*In[5]:*+
+[source, ipython3]
+----
+sns.histplot(df['age'], bins=30, kde=True)
+plt.title('Customer Age Distribution')
+plt.xlabel('Age')
+plt.ylabel('Number of Customers')
+plt.show()
+
+----
+
+
++*Out[5]:*+
+----
+![png](output_3_0.png)
+----
+
+
++*In[6]:*+
+[source, ipython3]
+----
+sns.countplot(data=df, x='gender')
+plt.title('Gender Distribution')
+plt.show()
+
+
+----
+
+
++*Out[6]:*+
+----
+![png](output_4_0.png)
+----
+
+
++*In[7]:*+
+[source, ipython3]
+----
+top_categories = df['product_category'].value_counts().head(10)
+sns.barplot(x=top_categories.index, y=top_categories.values)
+plt.xticks(rotation=45)
+plt.title('Top 10 Product Categories')
+plt.ylabel('Number of Purchases')
+plt.show()
+
+----
+
+
++*Out[7]:*+
+----
+![png](output_5_0.png)
+----
+
+
++*In[8]:*+
+[source, ipython3]
+----
+df.groupby('purchase_date')['purchase_amount'].sum().plot(figsize=(12,6))
+plt.title('Total Sales Over Time')
+plt.xlabel('Date')
+plt.ylabel('Sales Amount')
+plt.show()
+
+----
+
+
++*Out[8]:*+
+----
+![png](output_6_0.png)
+----
+
+
++*In[9]:*+
+[source, ipython3]
+----
+sns.heatmap(df.corr(), annot=True, cmap='coolwarm')
+plt.title('Feature Correlation')
+plt.show()
+
+----
+
+
++*Out[9]:*+
+----
+C:\Users\rawat\AppData\Local\Temp\ipykernel_31908\3338845324.py:1: FutureWarning: The default value of numeric_only in DataFrame.corr is deprecated. In a future version, it will default to False. Select only valid columns or specify the value of numeric_only to silence this warning.
+  sns.heatmap(df.corr(), annot=True, cmap='coolwarm')
+
+![png](output_7_1.png)
+----
+
+
++*In[10]:*+
+[source, ipython3]
+----
+# Example segmentation by Age Group
+df['age_group'] = pd.cut(df['age'], bins=[0, 25, 45, 65, 100], labels=['Young', 'Adult', 'Senior', 'Elder'])
+
+sns.countplot(data=df, x='age_group')
+plt.title('Customer Segments by Age Group')
+plt.show()
+
+----
+
+
++*Out[10]:*+
+----
+![png](output_8_0.png)
+----
+
+
++*In[11]:*+
+[source, ipython3]
+----
+high_value_customers = df.groupby('customer_id')['purchase_amount'].sum()
+high_value_customers = high_value_customers[high_value_customers > 1000]
+print(f"Number of High-Value Customers: {high_value_customers.count()}")
+
+----
+
+
++*Out[11]:*+
+----
+Number of High-Value Customers: 0
+----
+
+
++*In[12]:*+
+[source, ipython3]
+----
+summary = df.groupby('product_category')['purchase_amount'].sum().reset_index()
+summary.to_excel('product_sales_summary.xlsx', index=False)
+
+----
+
+
++*In[ ]:*+
+[source, ipython3]
+----
+
+----
